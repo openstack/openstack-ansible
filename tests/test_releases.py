@@ -234,6 +234,137 @@ class TestReleasing(unittest.TestCase):
         self.assertEqual(results[1]['version'], '3.0.0')
         mock_clone_role.assert_called_once_with('http://example.com/collection1.git', unittest.mock.ANY)
 
+    @patch('osa_toolkit.releasing.copy_role_releasenotes')
+    @patch('osa_toolkit.releasing.clone_role')
+    @patch('osa_toolkit.releasing.get_sha_from_ref')
+    def test_process_collections_with_trackbranch(self, mock_get_sha, mock_clone_role, mock_copy_reno):
+        """
+        Tests the `_process_collection_requirements` with trackbranch.
+        """
+        mock_get_sha.return_value = 'new_collection_sha'
+
+        mock_repo = unittest.mock.Mock()
+        mock_repo.working_dir = '/tmp/fake_collection_dir'
+        mock_clone_role.return_value = mock_repo
+
+        collections = [
+            # A collection tracking a branch (not openstack-ansible-plugins)
+            {
+                'name': 'openstack.cloud',
+                'source': 'https://opendev.org/openstack/ansible-collections-openstack',
+                'type': 'git',
+                'version': 'old_sha',
+                'trackbranch': 'stable/2026.1'
+            },
+            # openstack-ansible-plugins collection which tracks a branch and requires copying release notes
+            {
+                'name': 'openstack.osa',
+                'source': 'https://opendev.org/openstack/openstack-ansible-plugins',
+                'type': 'git',
+                'version': 'old_sha',
+                'trackbranch': 'stable/2026.1'
+            },
+            # A collection with trackbranch set to None
+            {
+                'name': 'collection3',
+                'source': 'http://example.com/collection3.git',
+                'type': 'git',
+                'version': 'fixed_sha',
+                'trackbranch': 'None'
+            }
+        ]
+
+        clone_path = '/tmp/fake_clone_path'
+
+        # Test standard bump
+        results = list(releasing._process_collection_requirements(
+            collections, clone_path, milestone_freeze=False, milestone_unfreeze=False
+        ))
+
+        self.assertEqual(results[0]['version'], 'new_collection_sha')
+        self.assertEqual(results[1]['version'], 'new_collection_sha')
+        self.assertEqual(results[2]['version'], 'fixed_sha')
+
+        # All 3 collections (including the one with trackbranch None) should trigger clone & copy of release notes
+        self.assertEqual(mock_clone_role.call_count, 3)
+        mock_clone_role.assert_any_call(
+            'https://opendev.org/openstack/ansible-collections-openstack',
+            clone_path,
+            branch='new_collection_sha',
+            track_branch='stable/2026.1',
+            depth='1'
+        )
+        mock_clone_role.assert_any_call(
+            'https://opendev.org/openstack/openstack-ansible-plugins',
+            clone_path,
+            branch='new_collection_sha',
+            track_branch='stable/2026.1',
+            depth='1'
+        )
+        mock_clone_role.assert_any_call(
+            'http://example.com/collection3.git',
+            clone_path,
+            branch='fixed_sha',
+            track_branch=None,
+            depth='1'
+        )
+        self.assertEqual(mock_copy_reno.call_count, 3)
+        mock_copy_reno.assert_has_calls([
+            unittest.mock.call('/tmp/fake_collection_dir', './'),
+            unittest.mock.call('/tmp/fake_collection_dir', './'),
+            unittest.mock.call('/tmp/fake_collection_dir', './')
+        ])
+
+        # Test milestone freeze
+        mock_get_sha.reset_mock()
+        mock_clone_role.reset_mock()
+        mock_copy_reno.reset_mock()
+        results = list(releasing._process_collection_requirements(
+            collections, clone_path, milestone_freeze=True, milestone_unfreeze=False
+        ))
+        self.assertEqual(results[0]['version'], 'new_collection_sha')
+        self.assertEqual(results[1]['version'], 'new_collection_sha')
+        self.assertEqual(mock_get_sha.call_count, 2)
+
+        # Test milestone unfreeze
+        results = list(releasing._process_collection_requirements(
+            collections, clone_path, milestone_freeze=False, milestone_unfreeze=True
+        ))
+        self.assertEqual(results[0]['version'], 'stable/2026.1')
+        self.assertEqual(results[1]['version'], 'stable/2026.1')
+
+    @patch('osa_toolkit.releasing.update_ansible_collection_requirements')
+    @patch('osa_toolkit.releasing.update_ansible_role_requirements_file')
+    @patch('os.path.exists')
+    def test_freeze_unfreeze_cascades_to_collections(self, mock_exists, mock_update_role, mock_update_collection):
+        """
+        Tests that freeze/unfreeze functions cascade to collections file if it exists.
+        """
+        mock_exists.return_value = True
+
+        releasing.freeze_ansible_role_requirements_file('tests/fixtures/ansible-role-requirements.yml')
+        mock_update_role.assert_called_once_with('tests/fixtures/ansible-role-requirements.yml', milestone_freeze=True)
+        mock_update_collection.assert_called_once_with('', milestone_freeze=True)
+
+        mock_update_role.reset_mock()
+        mock_update_collection.reset_mock()
+
+        releasing.unfreeze_ansible_role_requirements_file('tests/fixtures/ansible-role-requirements.yml')
+        mock_update_role.assert_called_once_with('tests/fixtures/ansible-role-requirements.yml', milestone_unfreeze=True)
+        mock_update_collection.assert_called_once_with('', milestone_unfreeze=True)
+
+        mock_update_role.reset_mock()
+        mock_update_collection.reset_mock()
+
+        # Test explicit collection filename
+        releasing.freeze_ansible_role_requirements_file(
+            'tests/fixtures/ansible-role-requirements.yml',
+            collections_file='tests/fixtures/custom-collections.yml'
+        )
+        mock_update_role.assert_called_once_with('tests/fixtures/ansible-role-requirements.yml', milestone_freeze=True)
+        mock_update_collection.assert_called_once_with('tests/fixtures/custom-collections.yml', milestone_freeze=True)
+
+
 
 if __name__ == '__main__':
     unittest.main()

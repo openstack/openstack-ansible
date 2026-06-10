@@ -110,9 +110,14 @@ def parse_args():
         help='Freeze all roles shas for milestone releases and copy release notes'
     )
     freeze_roles_parser.add_argument(
-        "--file",
+        "--roles-file",
         help="path to ansible-role-requirements.yml file",
         default="ansible-role-requirements.yml",
+    )
+    freeze_roles_parser.add_argument(
+        "--collections-file",
+        help="path to ansible-collection-requirements.yml file",
+        default="ansible-collection-requirements.yml",
     )
     freeze_roles_parser.set_defaults(func=freeze_arr)
 
@@ -122,9 +127,14 @@ def parse_args():
         help=' Unfreeze all roles shas after milestone release'
     )
     unfreeze_roles_parser.add_argument(
-        "--file",
+        "--roles-file",
         help="path to ansible-role-requirements.yml file",
         default="ansible-role-requirements.yml",
+    )
+    unfreeze_roles_parser.add_argument(
+        "--collections-file",
+        help="path to ansible-collection-requirements.yml file",
+        default="ansible-collection-requirements.yml",
     )
     unfreeze_roles_parser.set_defaults(func=unfreeze_arr)
 
@@ -363,21 +373,29 @@ def get_sha_from_ref(repo_url, reference):
     return refs[0][1].decode("utf-8")
 
 
-def freeze_ansible_role_requirements_file(filename=""):
+def freeze_ansible_role_requirements_file(filename="", collections_file=""):
     """ Freezes a-r-r for master"""
     update_ansible_role_requirements_file(
         filename, milestone_freeze=True
     )
+    update_ansible_collection_requirements(
+        collections_file, milestone_freeze=True
+    )
 
 
-def unfreeze_ansible_role_requirements_file(filename=""):
+def unfreeze_ansible_role_requirements_file(filename="", collections_file=""):
     """ Freezes a-r-r for master"""
     update_ansible_role_requirements_file(
         filename, milestone_unfreeze=True
     )
+    update_ansible_collection_requirements(
+        collections_file, milestone_unfreeze=True
+    )
 
 
-def _process_ansible_role_requirements(all_roles, openstack_roles, milestone_freeze, milestone_unfreeze, clone_root_path):
+def _process_ansible_role_requirements(all_roles, openstack_roles,
+                                       milestone_freeze, milestone_unfreeze,
+                                       clone_root_path):
     """Generator to process roles and yield updated role data.
 
     :param all_roles: list of all roles to process.
@@ -457,7 +475,8 @@ def update_ansible_role_requirements_file(
     try:
         clone_root_path = tempfile.mkdtemp()
         updated_roles = _process_ansible_role_requirements(
-                all_roles, openstack_roles, milestone_freeze, milestone_unfreeze, clone_root_path
+            all_roles, openstack_roles, milestone_freeze,
+            milestone_unfreeze, clone_root_path
         )
     except Exception:
         if os.path.isdir(clone_root_path):
@@ -470,7 +489,54 @@ def update_ansible_role_requirements_file(
     write_data_to_file(list(updated_roles), filename)
 
 
-def _process_collection_requirements(collections, clone_root_path):
+def _process_collection_trackbranch(collection,
+                                    clone_root_path,
+                                    milestone_freeze=False,
+                                    milestone_unfreeze=False):
+    """Process a collection tracking a git branch.
+
+    :param collection: collection requirement dictionary to process.
+    :param clone_root_path: temporary directory for git cloning.
+    :param milestone_freeze: boolean, True if freezing for a milestone.
+    :param milestone_unfreeze: boolean, True if unfreezing from a milestone.
+    """
+    trackbranch = collection.get('trackbranch')
+
+    if trackbranch.lower() != 'none':
+        clone_trackbranch = trackbranch
+        if milestone_unfreeze:
+            print(f"Unfreeze {trackbranch} collection")
+            collection["version"] = trackbranch
+            return
+        elif trackbranch == collection.get("version") and not milestone_freeze:
+            print("Version and trackbranch equal, skipping...")
+            return
+
+        collection_head_sha = get_sha_from_ref(collection["source"], trackbranch)
+        collection['version'] = collection_head_sha
+        print(f"Bumped collection {collection['name']} to sha {collection['version']}")
+    else:
+        clone_trackbranch = None
+        collection_head_sha = collection['version']
+
+    print("Copying %s's release notes" % collection["name"])
+    try:
+        collection_repo = clone_role(
+            collection["source"],
+            clone_root_path,
+            branch=collection_head_sha,
+            track_branch=clone_trackbranch,
+            depth="1"
+        )
+        copy_role_releasenotes(collection_repo.working_dir, "./")
+    except Exception as e:
+        print(f"Failed to copy release notes for {collection['name']}: {e}")
+
+
+def _process_collection_requirements(collections,
+                                     clone_root_path,
+                                     milestone_freeze=False,
+                                     milestone_unfreeze=False):
     """Generator to process collections and yield updated collection data.
 
     :param collections: list of all collections to process.
@@ -478,22 +544,30 @@ def _process_collection_requirements(collections, clone_root_path):
     """
     for collection in collections:
         collection_type = collection.get('type')
-        if collection_type == 'git' and collection["version"] != 'master':
-            collection_repo = clone_role(
-                collection["source"], clone_root_path
-            )
-            collection_tags = collection_repo.tags
-            collection_versions = list()
-            for tag in collection_tags:
-                try:
-                    collection_versions.append(version.parse(tag.name))
-                except version.InvalidVersion:
-                    continue
-            collection['version'] = str(max(collection_versions))
+        if collection_type == 'git':
+            if collection.get('trackbranch'):
+                _process_collection_trackbranch(
+                    collection, clone_root_path,
+                    milestone_freeze, milestone_unfreeze
+                )
+            elif collection["version"] != 'master':
+                collection_repo = clone_role(
+                    collection["source"], clone_root_path
+                )
+                collection_tags = collection_repo.tags
+                collection_versions = list()
+                for tag in collection_tags:
+                    try:
+                        collection_versions.append(version.parse(tag.name))
+                    except version.InvalidVersion:
+                        continue
+                if collection_versions:
+                    collection['version'] = str(max(collection_versions))
         yield collection
 
 
-def update_ansible_collection_requirements(filename=''):
+def update_ansible_collection_requirements(filename='', milestone_freeze=False,
+                                           milestone_unfreeze=False):
     yaml = YAML()  # use ruamel.yaml to keep comments
     with open(filename, "r") as arryml:
         yaml_data = arryml.read()
@@ -503,7 +577,12 @@ def update_ansible_collection_requirements(filename=''):
     clone_root_path = tempfile.mkdtemp()
     try:
         all_requirements['collections'] = list(
-            _process_collection_requirements(all_requirements.get('collections'), clone_root_path)
+            _process_collection_requirements(
+                all_requirements.get('collections'),
+                clone_root_path,
+                milestone_freeze=milestone_freeze,
+                milestone_unfreeze=milestone_unfreeze
+            )
         )
     finally:
         shutil.rmtree(clone_root_path)
@@ -692,7 +771,10 @@ def freeze_arr(args):
     Also freezes roles from external sources.
     """
 
-    freeze_ansible_role_requirements_file(filename=args.file)
+    freeze_ansible_role_requirements_file(
+        filename=args.roles_file,
+        collections_file=args.collections_file
+    )
 
 
 def unfreeze_arr(args):
@@ -700,7 +782,10 @@ def unfreeze_arr(args):
     Also unfreezes roles from external sources.
     """
 
-    unfreeze_ansible_role_requirements_file(filename=args.file)
+    unfreeze_ansible_role_requirements_file(
+        filename=args.roles_file,
+        collections_file=args.collections_file
+    )
 
 
 def main():
