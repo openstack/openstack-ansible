@@ -140,6 +140,7 @@
 
 - job:
     name: openstack-ansible-tox-molecule
+    timeout: 5400
     parent: tox-molecule
     pre-run:
       - zuul.d/playbooks/pre-molecule-requirements.yml
