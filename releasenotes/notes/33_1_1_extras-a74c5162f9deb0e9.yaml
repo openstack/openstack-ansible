@@ -1,0 +1,30 @@
+---
+
+security:
+  - |
+    This release includes projects SHAs covering following OSSA vulnarabilities:
+
+      - `OSSA-2026-053 <https://security.openstack.org/ossa/OSSA-2026-053.html>`_
+      - `OSSA-2026-051 <https://security.openstack.org/ossa/OSSA-2026-051.html>`_
+      - `OSSA-2026-050 <https://security.openstack.org/ossa/OSSA-2026-050.html>`_
+      - `OSSA-2026-049 <https://security.openstack.org/ossa/OSSA-2026-049.html>`_
+      - `OSSA-2026-048 <https://security.openstack.org/ossa/OSSA-2026-048.html>`_
+      - `OSSA-2026-047 <https://security.openstack.org/ossa/OSSA-2026-047.html>`_
+      - `OSSA-2026-046 <https://security.openstack.org/ossa/OSSA-2026-046.html>`_
+      - `OSSA-2026-045 <https://security.openstack.org/ossa/OSSA-2026-045.html>`_
+      - `OSSA-2026-044 <https://security.openstack.org/ossa/OSSA-2026-044.html>`_
+      - `OSSA-2026-041 <https://security.openstack.org/ossa/OSSA-2026-041.html>`_
+      - `OSSA-2026-040 <https://security.openstack.org/ossa/OSSA-2026-040.html>`_
+      - `OSSA-2026-039 <https://security.openstack.org/ossa/OSSA-2026-039.html>`_
+fixes:
+  - |
+    Includes fix for Neutron upgrade regression with OVN driver, when Neutron
+    was having a race condition and created duplicated Logical_Switch table.
+    More info `Bug #2162974 <https://launchpad.net/bugs/2162974>`_
+  - |
+    Includes a proper fix of Octavia coordination issue, which caused a thread
+    leak and hang with MemoryError.
+    More info `Bug #2170749 <https://launchpad.net/bugs/2170749>`_
+  - |
+    Fixed EPEL repozitory url for non-CentOS distros by using ``z`` prefix
+    which should be used for EL-like distros vs CentOS Stream.

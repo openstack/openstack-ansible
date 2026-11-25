@@ -13,11 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-### HEAD as of 07.10.2026 ###
+### HEAD as of 25.11.2026 ###
 
 ## Horizon service
 horizon_git_repo: "{{ openstack_opendev_base_url }}/openstack/horizon"
-horizon_git_install_branch: a1aa93d9ac6a329db2fa480ce2232bf8873b8751
+horizon_git_install_branch: fc55785679d937427e364af5c76397f661452320
 horizon_git_track_branch: stable/2026.1
 
 ## Adjutant dashboard plugin
@@ -32,7 +32,7 @@ barbican_dashboard_git_track_branch: master
 
 ## Cloudkitty dashboard plugin
 cloudkitty_dashboard_git_repo: "{{ openstack_opendev_base_url }}/openstack/cloudkitty-dashboard"
-cloudkitty_dashboard_git_install_branch: 31573116b52a9cf22330b30776cc0add2dd0d12a
+cloudkitty_dashboard_git_install_branch: 06861f432d4da2594fa369cb0f7b40c132484056
 cloudkitty_dashboard_git_track_branch: stable/2026.1
 
 ## Horizon Designate dashboard plugin
@@ -57,7 +57,7 @@ ironic_dashboard_git_track_branch: stable/2026.1
 
 ## Horizon Magnum dashboard plugin
 magnum_dashboard_git_repo: "{{ openstack_opendev_base_url }}/openstack/magnum-ui"
-magnum_dashboard_git_install_branch: 6f663d6fa3f0b5ea7bfc6dd512517cb737140fb6
+magnum_dashboard_git_install_branch: cb81680351ee117d4b63deaa6b4326ee23c18c83
 magnum_dashboard_git_track_branch: stable/2026.1
 
 ## Horizon Masakari dashboard plugin
@@ -72,7 +72,7 @@ trove_dashboard_git_track_branch: stable/2026.1
 
 ## Horizon Octavia dashboard plugin
 octavia_dashboard_git_repo: "{{ openstack_opendev_base_url }}/openstack/octavia-dashboard"
-octavia_dashboard_git_install_branch: 5f3f1f74249f2a67ad92c59fae2b2f501a458673
+octavia_dashboard_git_install_branch: 63de11d389147abe2e09c8f4faee584191e9aae4
 octavia_dashboard_git_track_branch: stable/2026.1
 
 ## Horizon Neutron VPNaaS dashboard plugin

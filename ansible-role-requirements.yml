@@ -32,15 +32,15 @@
 - name: systemd_mount
   src: https://opendev.org/openstack/ansible-role-systemd_mount
   scm: git
-  version: 8da042a6ff49bed014528f8296a16ebd00886ab4
+  version: 240c87e27705e8d1d1fc10028c2fa888a2b07004
   trackbranch: stable/2026.1
-  shallow_since: '2026-06-07'
+  shallow_since: '2026-10-26'
 - name: systemd_networkd
   src: https://opendev.org/openstack/ansible-role-systemd_networkd
   scm: git
-  version: b2f6edf98e9a5435bde782ae078103e8746ec09e
+  version: fcda86ee8146012d70d3b974289aa01781e044d1
   trackbranch: stable/2026.1
-  shallow_since: '2026-06-10'
+  shallow_since: '2026-10-26'
 - name: systemd_service
   src: https://opendev.org/openstack/ansible-role-systemd_service
   scm: git
@@ -80,9 +80,9 @@
 - name: haproxy_server
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-haproxy_server
-  version: c6515f110c8ebdce16af2ffcae7acd1a99afe885
+  version: 3d914a252adada6548982409c5d3996ee62cb43e
   trackbranch: stable/2026.1
-  shallow_since: '2026-10-04'
+  shallow_since: '2026-11-09'
 - name: lxc_container_create
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-lxc_container_create
@@ -92,9 +92,9 @@
 - name: lxc_hosts
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-lxc_hosts
-  version: 73c23f1c3b22ba22a99d9207211d0beaf49cbf71
+  version: b150626ff3bd9bebd168de2668132b4b80b769b0
   trackbranch: stable/2026.1
-  shallow_since: '2026-06-07'
+  shallow_since: '2026-10-26'
 - name: memcached_server
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-memcached_server
@@ -104,9 +104,9 @@
 - name: openstack_hosts
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-openstack_hosts
-  version: 28f0d28cd268e1cb4d32818f2d0ab2aa5c2b9962
+  version: 31e7db5267e106ddf885b001398f9955c48d26d2
   trackbranch: stable/2026.1
-  shallow_since: '2026-09-30'
+  shallow_since: '2026-11-10'
 - name: openstack_openrc
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-openstack_openrc
@@ -146,9 +146,9 @@
 - name: os_cinder
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_cinder
-  version: 0efb03a1601b2cf03eeeef63fb6a8da0fd537e6f
+  version: d650957617c826abb0a96c3345a53163e51313b0
   trackbranch: stable/2026.1
-  shallow_since: '2026-06-09'
+  shallow_since: '2026-10-26'
 - name: os_cloudkitty
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_cloudkitty
@@ -188,9 +188,9 @@
 - name: os_horizon
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_horizon
-  version: 6acdb47111a809a588bfa259685482b7af60e2a5
+  version: f838a7125669752f9bd547988cf76191248c9c29
   trackbranch: stable/2026.1
-  shallow_since: '2026-09-08'
+  shallow_since: '2026-10-26'
 - name: os_ironic
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_ironic
@@ -230,9 +230,9 @@
 - name: os_neutron
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_neutron
-  version: 361711b6941d93d81c3706c4d196accd2c59c29c
+  version: a07bef3db9c0b0ff48315c6b40eb92547de46708
   trackbranch: stable/2026.1
-  shallow_since: '2026-10-22'
+  shallow_since: '2026-11-03'
 - name: os_nova
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_nova
@@ -242,9 +242,9 @@
 - name: os_octavia
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_octavia
-  version: 310e6ed82ee0f173a9d31587a413bf304e085495
+  version: 3731554b96370113b1692898e84ca99471de2f2b
   trackbranch: stable/2026.1
-  shallow_since: '2026-09-19'
+  shallow_since: '2026-11-10'
 - name: os_placement
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_placement
@@ -260,9 +260,9 @@
 - name: os_skyline
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_skyline
-  version: 3186efd8d862016650f45ab31797b794fc1138c5
+  version: be3276fcee84f970404c0560c21207b59b797726
   trackbranch: stable/2026.1
-  shallow_since: '2026-08-27'
+  shallow_since: '2026-10-26'
 - name: os_swift
   scm: git
   src: https://opendev.org/openstack/openstack-ansible-os_swift
@@ -309,9 +309,9 @@
 - name: keepalived
   scm: git
   src: https://github.com/evrardjp/ansible-keepalived
-  version: c9b1c4a1552816742653fc73010c6b99a1f4855f
+  version: 7e5eb7165ca35ab29dd488d68ce99be215123ea7
   trackbranch: master
-  shallow_since: '2025-02-13'
+  shallow_since: '2026-11-15'
 - name: pacemaker_corosync
   scm: git
   src: https://github.com/noonedeadpunk/ansible-pacemaker-corosync
@@ -333,6 +333,6 @@
 - name: ceph-ansible
   scm: git
   src: https://github.com/ceph/ceph-ansible
-  version: 75ed2fed18ac8200232e2d099b21870f033200d3
+  version: 3e582329b0433c8a91b3f69c7709714c7e5824a2
   trackbranch: stable-9.0
-  shallow_since: '2026-09-05'
+  shallow_since: '2026-11-02'
