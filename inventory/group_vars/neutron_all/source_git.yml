@@ -13,11 +13,11 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-### HEAD as of 24.10.2026 ###
+### HEAD as of 25.11.2026 ###
 
 ## Neutron service
 neutron_git_repo: "{{ openstack_opendev_base_url }}/openstack/neutron"
-neutron_git_install_branch: f4ff5cd5d65b68d54ed4e86a253ced03b17708e5
+neutron_git_install_branch: 5683c39f0dbc38b93e2ec4e482129edd0e06a4ed
 neutron_git_track_branch: stable/2025.2
 
 neutron_vpnaas_git_repo: "{{ openstack_opendev_base_url }}/openstack/neutron-vpnaas"
@@ -41,7 +41,7 @@ networking_sfc_git_install_branch: 861013d2f6172a168897e5863caeb44fa298d760
 networking_sfc_git_track_branch: stable/2025.2
 
 networking_generic_switch_git_repo: "{{ openstack_opendev_base_url}}/openstack/networking-generic-switch"
-networking_generic_switch_git_install_branch: 16315b1b1043b07d88bb147b800c75d88633bd20
+networking_generic_switch_git_install_branch: bf1fac02205a6e3563d913f417b4e122702898d5
 networking_generic_switch_git_track_branch: stable/2025.2
 
 networking_nsx_git_repo: "{{ openstack_opendev_base_url }}/x/vmware-nsx"
@@ -49,7 +49,7 @@ networking_nsx_git_install_branch: 715cb5fc1174b9226f043e49ffd389add44f070a
 networking_nsx_git_track_branch: master
 
 networking_nsxlib_git_repo: "{{ openstack_opendev_base_url }}/x/vmware-nsxlib"
-networking_nsxlib_git_install_branch: 315a42f28e8a9e0e75773dbd8263bc11a72288df
+networking_nsxlib_git_install_branch: 14ff1a64014a0be548091ac198aa9bdc2afede7e
 networking_nsxlib_git_track_branch: master
 
 networking_baremetal_git_repo: "{{ openstack_opendev_base_url }}/openstack/networking-baremetal"
