@@ -28,6 +28,7 @@
       - zuul.d/playbooks/post.yml
     timeout: 10800
     post-timeout: 10800
+    override-checkout: unmaintained/2025.1
     irrelevant-files:
       - ^\.git.*
       - ^.*\.(example|md|rst)$

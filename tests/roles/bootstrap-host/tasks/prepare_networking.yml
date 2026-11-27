@@ -42,6 +42,27 @@
   when:
     - ansible_facts['os_family'] == 'RedHat'
 
+- name: Workaround Rocky Linux PQC GPG
+  when:
+    - ansible_facts['distribution'] | lower == 'rocky'
+  block:
+    - name: Ensure Rocky Linux PQC GPG is absent  # noqa: command-instead-of-module
+      ansible.builtin.command: rpm -e gpg-pubkey-2ebba43f-6a7b0932
+      register: _rocky_pqc_gpg
+      failed_when: false
+      changed_when: _rocky_pqc_gpg.rc == 0
+
+    - name: Copy the gpg keyfile to the key location
+      ansible.builtin.copy:
+        src: 682AE1A9
+        dest: "/etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10"
+        mode: "0644"
+
+    - name: Recover Rocky gpg key
+      ansible.builtin.rpm_key:
+        key: /etc/pki/rpm-gpg/RPM-GPG-KEY-Rocky-10
+        state: "present"
+
 - name: Run the systemd-networkd role
   ansible.builtin.include_role:
     name: systemd_networkd
