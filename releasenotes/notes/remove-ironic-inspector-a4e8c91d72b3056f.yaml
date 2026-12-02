@@ -1,0 +1,46 @@
+---
+features:
+  - |
+    Added support for Ironic built-in in-band inspection, ``ironic-pxe-filter``,
+    ``ironic-dnsmasq``, and node auto-discovery. Unmanaged inspection via
+    ``ironic-pxe-filter`` and ``ironic-dnsmasq`` can be enabled by setting
+    ``ironic_pxe_filter_enabled: true`` and runs on ``ironic_pxe_filter_group``
+    (defaulting to ``ironic_conductor``).
+upgrade:
+  - |
+    The retired ``ironic-inspector`` service and its Keystone service/endpoints,
+    users, and ``isc-dhcp`` inspection support have been removed in favor of
+    Ironic's built-in in-band inspection.
+
+    On upgrade, OpenStack-Ansible will:
+
+    - Stop, disable, and remove legacy ``ironic-inspector`` and
+      ``ironic-inspector-dnsmasq`` systemd service units on targeted hosts.
+    - Remove the ``ironic-inspector`` service, its endpoints, and the
+      ``ironic-inspector`` user from the Keystone catalog.
+
+    Note that OpenStack-Ansible will not automatically delete the legacy
+    ``ironic_inspector`` database or database user; operators can manually
+    drop the database if it is no longer needed.
+deprecations:
+  - |
+    The following ``ironic_inspector_*`` variables have been deprecated for
+    removal in 2027.1 and replaced by new variables for Ironic built-in
+    inspection and ``ironic-dnsmasq``:
+
+    - ``ironic_auto_discovery_enabled`` replaces ``ironic_inspector_enable_discovery``
+    - ``ironic_inspection_callback_url`` replaces ``ironic_inspector_callback_url``
+    - ``ironic_inspection_extra_kernel_params`` replaces ``ironic_inspector_extra_callback_parameters``
+    - ``ironic_inspection_pxe_append_params`` replaces ``ironic_inspector_pxe_append_params``
+    - ``ironic_dnsmasq_address`` replaces ``ironic_inspector_dhcp_address``
+    - ``ironic_dnsmasq_dhcp_range`` replaces ``ironic_inspector_dhcp_pool_range``
+    - ``ironic_dnsmasq_enable_gateway`` replaces ``ironic_inspector_dhcp_enable_gateway``
+    - ``ironic_dnsmasq_gateway`` replaces ``ironic_inspector_dhcp_gateway``
+    - ``ironic_dnsmasq_enable_nameservers`` replaces ``ironic_inspector_dhcp_enable_nameservers``
+    - ``ironic_dnsmasq_nameservers`` replaces ``ironic_inspector_dhcp_nameservers``
+    - ``ironic_dnsmasq_netmask`` replaces ``ironic_inspector_dhcp_subnet_mask``
+    - ``ironic_dnsmasq_lease_time`` replaces ``ironic_inspector_dhcp_lease_time``
+    - ``ironic_dnsmasq_boot_mode`` replaces ``ironic_inspector_boot_mode``
+    - ``ironic_dnsmasq_interface`` replaces ``ironic_inspector_dhcp_interface``
+    - ``ironic_pxe_filter_init_config_overrides`` replaces ``ironic_inspector_init_config_overrides``
+    - ``ironic_dnsmasq_init_config_overrides`` replaces ``ironic_inspector_dnsmasq_init_config_overrides``

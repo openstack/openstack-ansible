@@ -1,0 +1,13 @@
+---
+features:
+  - |
+    Added variable ``repo_pypi_url`` to allow setting custom PyPi fallback
+    index URL configuration. When length > 0, HTTPD is configured to pass
+    requests to the upstream PyPi index if no local package is found.
+    You can set it to an empty string to fallback to prior behavior.
+upgrade:
+  - |
+    Deployments with limited internet access need to ensure that
+    ``repo_pypi_url`` or ``openstack_pypi_url`` is defined and set to a valid
+    URL with PyPi index. Please refer to the `Installing with limited connectivity <https://docs.openstack.org/openstack-ansible/latest/user/limited-connectivity/index.html#python-package-repositories>`_
+    documentation for more details.

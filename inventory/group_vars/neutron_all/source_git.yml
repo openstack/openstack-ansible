@@ -13,15 +13,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-### HEAD as of 28.09.2026 ###
+### HEAD as of 02.12.2026 ###
 
 ## Neutron service
 neutron_git_repo: "{{ openstack_opendev_base_url }}/openstack/neutron"
-neutron_git_install_branch: 9f015d5f5300d2b6b231993eec2bf1e450076ba3
+neutron_git_install_branch: dc501ca51f88a977d12e373984647077d0bde5ed
 neutron_git_track_branch: stable/2026.2
 
 neutron_vpnaas_git_repo: "{{ openstack_opendev_base_url }}/openstack/neutron-vpnaas"
-neutron_vpnaas_git_install_branch: cd333cf6d6d5c544684c52df9e5ecd0e6679f00c
+neutron_vpnaas_git_install_branch: 1f5e8771b67c06048c5f7e540d9332201f7fe5b1
 neutron_vpnaas_git_track_branch: stable/2026.2
 
 neutron_fwaas_git_repo: "{{ openstack_opendev_base_url }}/openstack/neutron-fwaas"
@@ -33,7 +33,7 @@ neutron_dynamic_routing_git_install_branch: 6288fecb1cf2d5cf22ecbaad97cdfbc1b407
 neutron_dynamic_routing_git_track_branch: stable/2026.2
 
 networking_bgpvpn_git_repo: "{{ openstack_opendev_base_url }}/openstack/networking-bgpvpn"
-networking_bgpvpn_git_install_branch: fc2b18f2d3f6ea80e8e51aac70a8137583bb55a5
+networking_bgpvpn_git_install_branch: 6b4cb742a62750cd329015de1bc68329667d1368
 networking_bgpvpn_git_track_branch: stable/2026.2
 
 networking_sfc_git_repo: "{{ openstack_opendev_base_url }}/openstack/networking-sfc"
@@ -41,11 +41,11 @@ networking_sfc_git_install_branch: 745adb0cf3792d986de174e0486bf68f9120739f
 networking_sfc_git_track_branch: stable/2026.2
 
 networking_generic_switch_git_repo: "{{ openstack_opendev_base_url }}/openstack/networking-generic-switch"
-networking_generic_switch_git_install_branch: 65f05f1ba7b25904cc976a2a7cd0e719b7d2eca4
+networking_generic_switch_git_install_branch: 543dfc15f13e205b4d1c0b1e366274160673e5b6
 networking_generic_switch_git_track_branch: stable/2026.2
 
 networking_baremetal_git_repo: "{{ openstack_opendev_base_url }}/openstack/networking-baremetal"
-networking_baremetal_git_install_branch: afaf138edd81ce7c742a9702e9f231748d720d57
+networking_baremetal_git_install_branch: 8bbe21fb63d7f8aeaf1bcdd4a8c20a5ff59c1983
 networking_baremetal_git_track_branch: stable/2026.2
 
 networking_ovn_bgp_git_repo: "{{ openstack_opendev_base_url }}/openstack/ovn-bgp-agent"
