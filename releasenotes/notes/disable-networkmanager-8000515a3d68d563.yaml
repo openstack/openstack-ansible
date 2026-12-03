@@ -1,0 +1,8 @@
+---
+features:
+  - |
+    On RedHat based distributions the role can now stop, disable and mask the
+    ``NetworkManager`` units. This is disabled by default. Set
+    ``systemd_networkd_disable_network_manager`` to ``true`` to enable it, or
+    override ``systemd_networkd_network_manager_services`` to change which
+    units are masked.

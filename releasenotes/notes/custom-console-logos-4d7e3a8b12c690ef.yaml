@@ -1,0 +1,8 @@
+features:
+  - |
+    The Skyline role now supports replacing the console favicon, login logos
+    and header logos using ``skyline_custom_logos_map``. Replacement files are
+    copied from the Ansible controller during normal post-install tasks,
+    without requiring a customized skyline-console build. The default empty
+    mapping preserves existing behavior. Removing configuration entries does
+    not automatically restore files already replaced.
