@@ -390,6 +390,43 @@ confirm that the user is a member of the **Administrators** local group.
 
 Complete the remaining installer screens with their default values.
 
+Configuring Cloudbase-Init
+==========================
+
+When the installer reaches its final screen, do not click **Finish**
+yet. Cloudbase-Init is already installed at this point, so its
+configuration can be changed before Sysprep runs.
+
+Replace the content of
+``C:\Program Files\Cloudbase Solutions\Cloudbase-Init\conf\cloudbase-init.conf``
+with the following configuration. It runs ``SetUserPasswordPlugin``
+before ``UserDataPlugin``, so that a password set through user data takes
+precedence, and disables the forced password change at first logon:
+
+.. code-block:: ini
+
+   [DEFAULT]
+   username=Administrator
+   groups=Administrators
+   inject_user_password=true
+   config_drive_raw_hhd=true
+   config_drive_cdrom=true
+   config_drive_vfat=true
+   bsdtar_path=C:\Program Files\Cloudbase Solutions\Cloudbase-Init\bin\bsdtar.exe
+   mtools_path=C:\Program Files\Cloudbase Solutions\Cloudbase-Init\bin\
+   verbose=true
+   debug=true
+   log_dir=C:\Program Files\Cloudbase Solutions\Cloudbase-Init\log\
+   log_file=cloudbase-init.log
+   default_log_levels=comtypes=INFO,suds=INFO,iso8601=WARN,requests=WARN
+   logging_serial_port_settings=COM1,115200,N,8
+   mtu_use_dhcp_config=true
+   ntp_use_dhcp_config=true
+   local_scripts_path=C:\Program Files\Cloudbase Solutions\Cloudbase-Init\LocalScripts\
+   check_latest_version=true
+   first_logon_behaviour=no
+   plugins=cloudbaseinit.plugins.common.mtu.MTUPlugin,cloudbaseinit.plugins.windows.ntpclient.NTPClientPlugin,cloudbaseinit.plugins.common.sethostname.SetHostNamePlugin,cloudbaseinit.plugins.windows.createuser.CreateUserPlugin,cloudbaseinit.plugins.common.networkconfig.NetworkConfigPlugin,cloudbaseinit.plugins.windows.licensing.WindowsLicensingPlugin,cloudbaseinit.plugins.common.sshpublickeys.SetUserSSHPublicKeysPlugin,cloudbaseinit.plugins.windows.extendvolumes.ExtendVolumesPlugin,cloudbaseinit.plugins.common.setuserpassword.SetUserPasswordPlugin,cloudbaseinit.plugins.common.userdata.UserDataPlugin,cloudbaseinit.plugins.windows.winrmlistener.ConfigWinRMListenerPlugin,cloudbaseinit.plugins.windows.winrmcertificateauth.ConfigWinRMCertificateAuthPlugin,cloudbaseinit.plugins.common.localscripts.LocalScriptsPlugin
+
 Generalizing the Image with Sysprep
 ===================================
 
@@ -403,6 +440,14 @@ terminates**, then click **Finish**.
 
    Running Sysprep and shutting the instance down on completion, as the
    final step of the Cloudbase-Init installer.
+
+Alternatively, clear both check boxes on the final installer screen
+and run Sysprep later from an elevated PowerShell session, passing the
+Cloudbase-Init answer file:
+
+.. code-block:: powershell
+
+   & "C:\Windows\System32\Sysprep\sysprep.exe" /generalize /oobe /shutdown /unattend:"C:\Program Files\Cloudbase Solutions\Cloudbase-Init\conf\Unattend.xml"
 
 Sysprep removes machine-specific state (security identifiers, computer
 name, installed-driver associations, and so on) so that the image can be
@@ -457,3 +502,19 @@ described in this guide.
 
 For further tuning of Windows guests, see `Windows optimization tips
 <https://docs.openstack.org/openstack-ansible-os_nova/latest/operational-tips/windows-optimization.html>`_.
+
+Setting the Administrator Password
+==================================
+
+The ``Administrator`` password of instances booted from the image can be
+set in one of the following ways:
+
+User data script
+   In Horizon, paste the following into **Launch Instance ->
+   Configuration -> Customization Script**, or pass it to
+   ``openstack server create`` with ``--user-data <file>``:
+
+   .. code-block:: powershell
+
+      #ps1
+      net user Administrator 'YourStrongPassword1!'
